@@ -23,6 +23,7 @@ from pathlib import Path
 
 import delivery
 import reporting
+import sources
 from enrichment import KEV_URL, VulnEnricher, extract_cve_ids, severity_from_score
 from watchlist import load_watchlist, match_watchlist
 
@@ -299,166 +300,27 @@ class CybersecNewsAgent:
 
     def fetch_hackernews(self, source):
         """Fetch stories from Hacker News API"""
-        try:
-            response = self._get_with_retries(source["url"], timeout=10)
-            data = response.json()
-            
-            for hit in data.get("hits", [])[:10]:
-                self.stories.append({
-                    "title": hit.get("title", ""),
-                    "url": hit.get("url", f"https://news.ycombinator.com/item?id={hit.get('objectID')}"),
-                    "source": source["name"],
-                    "points": hit.get("points", 0),
-                    "comments": hit.get("num_comments", 0),
-                    "created": hit.get("created_at", "")
-                })
-        except (requests.RequestException, ValueError) as exc:
-            logger.error("Could not fetch %s: %s", source["name"], exc)
+        self.stories.extend(sources.fetch_hackernews(source))
     
     def fetch_reddit(self, source):
         """Fetch posts from Reddit"""
-        try:
-            headers = {"User-Agent": "CybersecNewsAgent/1.0"}
-            response = self._get_with_retries(
-                source["url"], headers=headers, timeout=10
-            )
-            data = response.json()
-            
-            for post in data.get("data", {}).get("children", [])[:10]:
-                post_data = post.get("data", {})
-                self.stories.append({
-                    "title": post_data.get("title", ""),
-                    "url": post_data.get("url", ""),
-                    "source": source["name"],
-                    "points": post_data.get("score", 0),
-                    "comments": post_data.get("num_comments", 0),
-                    "created": datetime.fromtimestamp(post_data.get("created_utc", 0)).isoformat()
-                })
-        except (requests.RequestException, ValueError) as exc:
-            logger.error("Could not fetch %s: %s", source["name"], exc)
+        self.stories.extend(sources.fetch_reddit(source))
 
     def _get_with_retries(self, url, **kwargs):
         """GET a feed with bounded exponential backoff for transient HTTP errors."""
-        for attempt in range(FEED_RETRY_ATTEMPTS):
-            try:
-                response = requests.get(url, **kwargs)
-                response.raise_for_status()
-                return response
-            except requests.RequestException as exc:
-                if attempt + 1 == FEED_RETRY_ATTEMPTS:
-                    raise
-                delay = FEED_RETRY_BACKOFF * (2 ** attempt)
-                logger.warning(
-                    "GET %s failed (attempt %s/%s): %s; retrying in %s seconds",
-                    url, attempt + 1, FEED_RETRY_ATTEMPTS, exc, delay
-                )
-                time.sleep(delay)
+        return sources.get_with_retries(url, **kwargs)
 
     def fetch_kev(self, source):
         """Fetch recently added CISA KEV records as authoritative news stories."""
-        try:
-            response = self._get_with_retries(source["url"], timeout=10)
-            vulnerabilities = response.json().get("vulnerabilities", [])
-            latest = sorted(
-                vulnerabilities,
-                key=lambda item: item.get("dateAdded", ""),
-                reverse=True,
-            )[:12]
-            for item in latest:
-                cve_id = item.get("cveID", "")
-                vendor_product = " ".join(
-                    value for value in (
-                        item.get("vendorProject", ""), item.get("product", "")
-                    ) if value
-                )
-                title = item.get("vulnerabilityName") or (
-                    f"{vendor_product} {cve_id} added to CISA KEV"
-                )
-                if cve_id and item.get("vulnerabilityName"):
-                    title = f"{title} ({cve_id})"
-                details = [
-                    f"CVE: {cve_id}" if cve_id else "",
-                    item.get("vulnerabilityName", ""),
-                    f"Affected product: {vendor_product}" if vendor_product else "",
-                    f"Required action: {item['requiredAction']}"
-                    if item.get("requiredAction") else "",
-                    f"Due date: {item['dueDate']}" if item.get("dueDate") else "",
-                ]
-                self.stories.append({
-                    "title": title,
-                    "url": (
-                        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-                        f"?search={cve_id}"
-                    ),
-                    "source": source["name"],
-                    "points": 0,
-                    "comments": 0,
-                    "created": item.get("dateAdded", ""),
-                    "summary": " ".join(value for value in details if value),
-                })
-        except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
-            logger.error("Could not fetch %s: %s", source["name"], exc)
+        self.stories.extend(sources.fetch_kev(source))
     
     def fetch_rss(self, source):
         """Fetch stories from RSS feeds"""
-        try:
-            response = self._get_with_retries(
-                source["url"],
-                timeout=10,
-                headers={"User-Agent": "CybersecNewsAgent/1.0"},
-            )
-
-            import feedparser
-            feed = feedparser.parse(response.content)
-            
-            for entry in feed.entries[:12]:
-                self.stories.append({
-                    "title": entry.get("title", ""),
-                    "url": entry.get("link", ""),
-                    "source": source["name"],
-                    "points": 0,
-                    "comments": 0,
-                    "created": entry.get("published", ""),
-                    "summary": entry.get("summary", "")
-                })
-        except requests.RequestException as exc:
-            logger.error(
-                "Could not reach %s RSS after retries; skipping it and "
-                "continuing with other feeds: %s", source["name"], exc
-            )
-        except (ValueError, TypeError, AttributeError) as exc:
-            logger.exception(
-                "Could not process %s RSS; skipping it and continuing with "
-                "other feeds: %s", source["name"], exc
-            )
+        self.stories.extend(sources.fetch_rss(source))
 
     def fetch_story_summary(self, url):
         """Fetch a short article summary from the page for richer briefing context."""
-        if not url or url.startswith("https://news.ycombinator.com"):
-            return ""
-        headers = {"User-Agent": "CybersecNewsAgent/1.0"}
-        try:
-            response = requests.get(url, headers=headers, timeout=10)
-            html_text = response.text
-            for pattern in [
-                r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']+)["\']',
-                r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']',
-                r'<meta[^>]+name=["\']twitter:description["\'][^>]+content=["\']([^"\']+)["\']'
-            ]:
-                match = re.search(pattern, html_text, re.IGNORECASE)
-                if match:
-                    summary = html.unescape(match.group(1)).strip()
-                    if summary:
-                        return summary.replace("\n", " ").strip()[:320]
-            match = re.search(r"<p[^>]*>(.*?)</p>", html_text, re.IGNORECASE | re.DOTALL)
-            if match:
-                summary = re.sub(r"<[^>]+>", "", match.group(1))
-                summary = html.unescape(summary).strip().replace("\n", " ")
-                if summary:
-                    return summary[:320]
-        except Exception:
-            pass
-        return ""
+        return sources.fetch_story_summary(url)
 
     def parse_date(self, date_value):
         if isinstance(date_value, datetime):
