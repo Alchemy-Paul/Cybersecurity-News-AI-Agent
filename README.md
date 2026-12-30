@@ -49,6 +49,7 @@ Feed and enrichment HTTP requests are tried up to three times total. Between att
 - `tests/` — offline unit tests (the network is faked; no internet needed)
 - `.github/workflows/ci.yml` — GitHub Actions test and lint workflow
 - `.github/workflows/daily.yml` — scheduled daily briefing workflow
+- `scripts/publish_pages.py` — generates the GitHub Pages index, archive, and RSS feed
 - `requirements.txt` — compatibility install pointing to the editable project
 - `.env.example` — example environment configuration
 - `LICENSE` — MIT license
@@ -175,6 +176,18 @@ The workflow uploads the generated briefing files as a GitHub Actions artifact.
 In a public repository, artifacts are downloadable by anyone. Review generated
 briefings before making a repository public or using public artifacts, and do
 not upload private watchlists or other sensitive files.
+
+### GitHub Pages
+
+The daily workflow publishes generated briefings to
+`https://alchemy-paul.github.io/Cybersecurity-News-AI-Agent/`. It copies the
+current day's briefing into `docs/briefings/`, regenerates `docs/index.html`,
+`docs/archive.html`, and `docs/feed.xml`, commits the site changes, and deploys
+the `docs` directory with GitHub Pages.
+
+In repository settings, enable GitHub Pages with **Source: GitHub Actions**.
+The workflow requires write access to repository contents and Pages deployment
+permissions. A public repository and public Pages site are the expected setup.
 
 ## Vulnerability enrichment and "affects our stack"
 
