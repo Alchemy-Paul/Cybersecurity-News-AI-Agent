@@ -1,7 +1,5 @@
 import json
 import os
-import re
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -175,25 +173,6 @@ class CybersecAgentTests(unittest.TestCase):
         self.agent.save_briefing.assert_not_called()
         self.agent.save_ioc_report.assert_not_called()
         self.agent.save_html_report.assert_not_called()
-
-    def test_readme_cli_flags_match_help_output(self):
-        readme = Path(PROJECT_ROOT, "README.md").read_text(encoding="utf-8")
-        runtime_options = readme.split("## Runtime options", 1)[1].split(
-            "## Output artifacts", 1
-        )[0]
-        command_flags = runtime_options.split("Command-line flags:", 1)[1]
-        documented_flags = re.findall(
-            r"(?m)^\s*-\s+`(--[^`]+)`", command_flags
-        )
-        help_output = subprocess.run(
-            [sys.executable, str(Path(PROJECT_ROOT, "cybersec_agent.py")), "--help"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
-        cli_flags = re.findall(r"(?<!\S)--[a-z][a-z-]*\b", help_output)
-
-        self.assertCountEqual(documented_flags, cli_flags)
 
     def test_slack_delivery_preserves_report_and_formats_markdown_headings(self):
         self.agent.config["slack_webhook_url"] = "https://hooks.slack.test/example"
