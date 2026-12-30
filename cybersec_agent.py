@@ -23,6 +23,7 @@ import cli
 import processing
 import reporting
 import evidence
+import enrichment_pipeline
 import sources
 from enrichment import KEV_URL, VulnEnricher, extract_cve_ids, severity_from_score
 from watchlist import load_watchlist, match_watchlist
@@ -294,12 +295,7 @@ class CybersecNewsAgent:
 
     def infer_severity_hint(self, title="", summary=""):
         """Keyword guess at severity from the headline. A hint only, never a score."""
-        text = f"{title} {summary}".lower()
-        if any(k in text for k in ["critical", "rce", "remote code execution", "auth bypass", "zero-day"]):
-            return "critical"
-        if any(k in text for k in ["high severity", "privilege escalation", "exploit"]):
-            return "high"
-        return ""
+        return enrichment_pipeline.infer_severity_hint(title, summary)
 
     def enrich_cve_entry(self, cve_id, title="", summary="", record=None):
         """Build the CVE entry stored on a story.
@@ -308,42 +304,9 @@ class CybersecNewsAgent:
         severity stays "unknown": we never fabricate a CVSS score. A keyword-based
         ``severity_hint`` is kept separately and is clearly not a score.
         """
-        record = record or {}
-        score = record.get("score")
-        severity, tag = severity_from_score(score)
-
-        summary_text = (
-            self.sanitize_text(record.get("description", ""), max_length=280)
-            or self.sanitize_text(summary, max_length=280)
-            or self.sanitize_text(title, max_length=280)
+        return enrichment_pipeline.enrich_cve_entry(
+            cve_id, title, summary, record, self.sanitize_text
         )
-        if "auth bypass" in f"{title} {summary}".lower() and "auth bypass" not in summary_text.lower():
-            summary_text = f"Auth bypass issue: {summary_text}".strip()
-
-        kev_info = record.get("kev_info") or {}
-        return {
-            "id": cve_id.upper(),
-            "score": score,
-            "tag": tag,
-            "severity": severity,
-            "severity_hint": self.infer_severity_hint(title, summary) if score is None else "",
-            "summary": summary_text,
-            "kev": record.get("kev"),
-            "kev_ransomware": bool(kev_info.get("ransomware")),
-            "kev_date_added": kev_info.get("date_added", ""),
-            "epss": record.get("epss"),
-            "epss_percentile": record.get("epss_percentile"),
-            "vendors": record.get("vendors", []),
-            "products": record.get("products", []),
-            "nvd_description": self.sanitize_text(
-                record.get("description", ""), max_length=360
-            ),
-            "nvd_available": record.get("nvd_available", False),
-            "kev_source_available": record.get("kev") is not None,
-            "epss_available": record.get(
-                "epss_available", record.get("epss") is not None
-            ),
-        }
 
     def get_enricher(self):
         if self.enricher is None:
@@ -354,50 +317,16 @@ class CybersecNewsAgent:
     def tag_cve_stories(self):
         """Find CVE IDs in each story (title and summary) and enrich them with
         KEV, EPSS and NVD data. Must run before scoring so the data counts."""
-        logger.info("Scanning for CVEs and enriching with KEV / EPSS / NVD...")
-
-        per_story = {}
-        for index, story in enumerate(self.stories):
-            ids = extract_cve_ids(story.get("title", ""), story.get("summary", ""))
-            if ids:
-                per_story[index] = ids
-
-        all_ids = list(dict.fromkeys(cve_id for ids in per_story.values() for cve_id in ids))
-        records = self.get_enricher().enrich(all_ids) if (all_ids and self.config.get("enrich", True)) else {}
-
-        for index, ids in per_story.items():
-            story = self.stories[index]
-            story["cves"] = [
-                self.enrich_cve_entry(cve_id, story.get("title", ""), story.get("summary", ""), records.get(cve_id))
-                for cve_id in ids
-            ]
-            for entry in story["cves"]:
-                logger.info(
-                    "%s — %s...", self.describe_cve(entry), story["title"][:60]
-                )
+        enricher = self.get_enricher() if self.config.get("enrich", True) else None
+        if enricher is None:
+            enricher = VulnEnricher()
+        enrichment_pipeline.tag_cve_stories(
+            self.stories, self.config, enricher, self.sanitize_text
+        )
 
     def apply_watchlist(self):
         """Flag stories that mention, or whose CVEs affect, products on the watchlist."""
-        if not self.watchlist:
-            return
-        flagged = 0
-        for story in self.stories:
-            vendor_products = []
-            for cve in story.get("cves", []):
-                vendor_products.extend(cve.get("vendors", []))
-                vendor_products.extend(cve.get("products", []))
-            hits = match_watchlist(
-                self.watchlist,
-                texts=[story.get("title", ""), story.get("summary", "")],
-                vendors_products=vendor_products,
-            )
-            story["watchlist_hits"] = hits
-            if hits:
-                flagged += 1
-        logger.info(
-            "%s stories match your watchlist (%s terms)",
-            flagged, len(self.watchlist)
-        )
+        enrichment_pipeline.apply_watchlist(self.stories, self.watchlist)
 
     def save_briefing(self, briefing):
         """Save briefing to file"""
