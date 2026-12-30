@@ -1,0 +1,148 @@
+
+    <!doctype html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <title>Cybersecurity Daily Evidence Briefing</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #111827; }
+        h1, h2 { color: #0f172a; }
+        .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+        code { background: #f3f4f6; padding: 0.2rem 0.4rem; border-radius: 4px; }
+      </style>
+    </head>
+    <body>
+      <h1>Cybersecurity Daily Evidence Briefing</h1>
+      <p><strong>Generated:</strong> 2026-12-30 19:24:51</p>
+      <div class="card">
+        <h2>Briefing</h2>
+        <pre># Cybersecurity Daily Evidence Briefing
+
+**Generated:** 2026-12-30 19:24
+
+&gt; News claims are attributed to their publisher. CVE details are cross-checked against linked NVD, CISA KEV, and FIRST EPSS records when those sources return data. Unavailable data is identified rather than inferred. A watchlist match does not confirm that a product is deployed or affected.
+
+## Reported Stories
+
+### 1. [CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach](https://thehackernews.com/2026/12/cisa-flags-4-actively-exploited-flaws.html)
+- **Reported by:** The Hacker News
+- **Published:** 2026-12-30T10:48:45+05:30 (age: 14.1 hours)
+- **Publisher summary (The Hacker News):** The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday placed four vulnerabilities affecting Teclib GLPI, pluginsGLPI, CAREL boss supervisors, and Nu.Validator to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. Details of the flaws are below - CVE-2020-15175 (CVSS score: 7.4) - A files or…
+- **Enrichment:** CVE-2020-15175 [🟠 HIGH | CVSS 7.4 | EPSS 69.8% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** In GLPI before version 9.5.2, the `​pluginimage.send.php​` endpoint allows a user to specify an image from a plugin. The parameters can be maliciously crafted to instead delete the .htaccess file for the files directory. Any user becomes able to read all the files and folders contained in “/files/”. Some of the sensitive information that is compromised are…
+  - **NVD affected-product entries:** glpi-project, glpi project / teclib, glpi
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2020-15175)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2020-15175))
+
+### 2. [Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds](https://thehackernews.com/2026/12/hacker-exploits-critical-citrix.html)
+- **Reported by:** The Hacker News
+- **Published:** 2026-12-30T20:48:58+05:30 (age: 4.1 hours)
+- **Publisher summary (The Hacker News):** A mass exploitation campaign has targeted thousands of Citrix NetScaler endpoints using a now-patched authentication bypass vulnerability, according to new findings from SOCRadar. The activity, which took place on December 24, 2026, scanned 9,337 Citrix NetScaler endpoints located in 69 countries for CVE-2026-19490 (CVSS score: 9.3), an authentication…
+- **Enrichment:** CVE-2026-19490 [⚪ UNKNOWN | CVSS unknown | EPSS 74.2% | KEV: EXPLOITED IN THE WILD]
+  - **NVD affected-product entries:** citrix, netscaler
+  - **Publisher headline severity (not an official score):** critical
+  - **Official cross-checks:** NVD: unavailable ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-19490)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-19490))
+
+### 3. [Teclib GLPI Files or Directories Accessible to External Parties Vulnerability (CVE-2020-15175)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2020-15175)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-29T00:00:00+00:00 (age: 43.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2020-15175 Teclib GLPI Files or Directories Accessible to External Parties Vulnerability Affected product: GLPI Project / Teclib GLPI Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics…
+- **Enrichment:** CVE-2020-15175 [🟠 HIGH | CVSS 7.4 | EPSS 69.8% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** In GLPI before version 9.5.2, the `​pluginimage.send.php​` endpoint allows a user to specify an image from a plugin. The parameters can be maliciously crafted to instead delete the .htaccess file for the files directory. Any user becomes able to read all the files and folders contained in “/files/”. Some of the sensitive information that is compromised are…
+  - **NVD affected-product entries:** glpi-project, glpi project / teclib, glpi
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2020-15175)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2020-15175))
+
+### 4. [Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability (CVE-2026-107105)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-107105)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-107105 Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability Affected product: Trellix Trellix HX Console Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s…
+- **Enrichment:** CVE-2026-107105 [🔴 CRITICAL | CVSS 9.2 | EPSS 0.8% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** An unauthenticated remote attacker with access to an HX Console 10.0.5, may send specially-crafted data to the HX console which bypasses all authorization controls across the application. This bypass enables uploading arbitrary files to the security content update directory with no restrictions.
+  - **NVD affected-product entries:** trellix, endpoint security hx server, trellix hx console
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-107105)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-107105))
+
+### 5. [Trellix HX Console Server-Side Request Forgery Vulnerability (CVE-2026-13403)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-13403)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-13403 Trellix HX Console Server-Side Request Forgery Vulnerability Affected product: Trellix Trellix HX Console Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements”…
+- **Enrichment:** CVE-2026-13403 [🔴 CRITICAL | CVSS 10.0 | EPSS 0.7% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** An unauthenticated user executes arbitrary commands on the Trellix HX Console 10.0.5, it exposes a PDF generation endpoint and that can be accessed without authentication by supplying an arbitrary code query parameter which causes the server side request forgery.
+  - **NVD affected-product entries:** trellix, endpoint security hx server, trellix hx console
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-13403)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-13403))
+
+### 6. [Trellix HX Console Authentication Bypass by Spoofing Vulnerability (CVE-2026-107101)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-107101)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-107101 Trellix HX Console Authentication Bypass by Spoofing Vulnerability Affected product: Trellix Trellix HX Console Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage…
+- **Enrichment:** CVE-2026-107101 [🔴 CRITICAL | CVSS 9.2 | EPSS 0.8% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** An authentication bypass via host header injection vulnerability, exists in HX version 10.0.5. It leads to the attacker gaining the protected information.
+  - **NVD affected-product entries:** trellix, endpoint security hx server, trellix hx console
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-107101)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-107101))
+
+### 7. [PaperCut NG/MF Weak Authentication Vulnerability (CVE-2026-94182)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-94182)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-94182 PaperCut NG/MF Weak Authentication Vulnerability Affected product: PaperCut PaperCut NG/MF Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in…
+- **Enrichment:** CVE-2026-94182 [🔴 CRITICAL | CVSS 9.3 | EPSS 0.8% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** A weak authentication vulnerability exists in PaperCut NG/MF’s XML-RPC system. Under some circumstances an attacker can obtain a valid token which may then be used to abuse restricted functionality.
+  - **NVD affected-product entries:** papercut, papercut mf, papercut ng, papercut ng/mf
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-94182)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-94182))
+
+### 8. [PaperCut MF Deserialization of Untrusted Data Vulnerability (CVE-2026-160619)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-160619)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-160619 PaperCut MF Deserialization of Untrusted Data Vulnerability Affected product: PaperCut MF Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in…
+- **Enrichment:** CVE-2026-160619 [🔴 CRITICAL | CVSS 9.2 | EPSS 1.5% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** Under some circumstances, a PaperCut MF device integration will deserialize untrusted data. This allows an unauthenticated attacker with network access and the ability to write a crafted file into a sensitive location to execute arbitrary code with the privileges of the application server.
+  - **NVD affected-product entries:** papercut, papercut mf, papercut ng, mf
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-160619)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-160619))
+
+### 9. [Broadcom VMware vCenter OS Command Injection Vulnerability (CVE-2026-149566)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-149566)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-149566 Broadcom VMware vCenter OS Command Injection Vulnerability Affected product: Broadcom VMware vCenter Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see…
+- **Enrichment:** CVE-2026-149566 [🟠 HIGH | CVSS 7.2 | EPSS 1.3% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** VMware vCenter contains an authenticated command-injection vulnerability in the sendmail workflow. A malicious actor with network access to vCenter and administrative privileges may be able to run arbitrary commands on vCenter. VMware vCenter 9.1.x.x: fixed in 9.1.2.0100 VMware vCenter 9.0.x.x: affected (see advisory for remediation) VMware vCenter 8.0:…
+  - **NVD affected-product entries:** vmware, broadcom, vcenter server, cloud foundation, telco cloud infrastructure, telco cloud platform, vmware vcenter
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-149566)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-149566))
+
+### 10. [PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability (CVE-2026-160616)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-160616)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-30T00:00:00+00:00 (age: 19.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-160616 PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability Affected product: PaperCut PaperCut NG/MF Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage…
+- **Enrichment:** CVE-2026-160616 [🟠 HIGH | CVSS 7.1 | EPSS 0.5% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** An external API in PaperCut MF/NG doesn’t enforce all permission checks. This can allow an authenticated, non-privileged attacker with network access to the API to modify restricted configuration and integration settings as well as remove security controls.
+  - **NVD affected-product entries:** papercut, papercut mf, papercut ng, papercut ng/mf
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-160616)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-160616))
+
+### 11. [Cisco Advance Notification for Publication of December 16, 2026, Security Advisories](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-notice-j8koP0jH?vs_f=Cisco%20Security%20Advisory%26vs_cat=Security%20Intelligence%26vs_type=RSS%26vs_p=Cisco%20Advance%20Notification%20for%20Publication%20of%20December%2016,%202026,%20Security%20Advisories%26vs_k=1)
+- **Reported by:** Cisco Security Advisories
+- **Published:** 2026-12-16T16:00:53+00:00 (age: 339.4 hours)
+- **Publisher summary (Cisco Security Advisories):** On December 16, 2026, the Cisco Product Security Incident Response Team (PSIRT) published the following advisories: Cisco Security Advisory CVE ID Security Impact Rating CVSS Base Score Cisco Secure Firewall Adaptive Security Appliance and Secure Firewall Threat Defense Software VPN Web Server Remote Code Execution Vulnerability CVE-2026-131524 Critical…
+- **Enrichment:** CVE-2026-131524 [⚪ UNKNOWN | CVSS unknown | EPSS 15.5% | KEV: EXPLOITED IN THE WILD]
+  - **NVD affected-product entries:** cisco, secure firewall adaptive security appliance (asa) software and secure firewall threat defense (ftd) software
+  - **Publisher headline severity (not an official score):** critical
+  - **Official cross-checks:** NVD: unavailable ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-131524)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-131524))
+
+### 12. [Validator Nu.Validator Improper Control of Generation of Code Vulnerability (CVE-2026-161211)](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search=CVE-2026-161211)
+- **Reported by:** CISA Known Exploited Vulnerabilities
+- **Published:** 2026-12-29T00:00:00+00:00 (age: 43.4 hours)
+- **Publisher summary (CISA Known Exploited Vulnerabilities):** CVE: CVE-2026-161211 Validator Nu.Validator Improper Control of Generation of Code Vulnerability Affected product: Validator Nu.Validator Required action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage…
+- **Enrichment:** CVE-2026-161211 [🔴 CRITICAL | CVSS 9.8 | EPSS 6.3% | KEV: EXPLOITED IN THE WILD]
+  - **NVD description:** The Nu Html Checker (vnu) checks HTML, CSS, and SVG documents for conformance. Prior to 26.12.22, web-service deployments using nu.validator.servlet.Main, vnu.war, or the Docker image accepted untrusted schema locations through the schema and preset request parameters. The checker fetched and compiled the referenced schemas. When processing Schematron…
+  - **NVD affected-product entries:** validator, the nu html checker, nu.validator
+  - **Official cross-checks:** NVD: record retrieved ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-161211)); CISA KEV: listed ([catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)); FIRST EPSS: score retrieved ([lookup](https://api.first.org/data/v1/epss?cve=CVE-2026-161211))
+
+## Verification
+
+- Each story links to its publisher; CVE entries link to NVD, CISA KEV, and FIRST EPSS and show whether records or scores were available.
+- Source links support the listed claims but do not confirm that an affected product or version is present in your environment.
+- Confirm product and version applicability against your asset inventory before prioritizing remediation.
+- AI-generated questions are prompts for investigation, not verified findings or instructions to change systems.
+</pre>
+      </div>
+      <div class="card">
+        <h2>Top Stories</h2>
+        <ul><li><strong>CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach</strong><br/>The Hacker News — 0 points</li><li><strong>Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds</strong><br/>The Hacker News — 0 points</li><li><strong>Teclib GLPI Files or Directories Accessible to External Parties Vulnerability (CVE-2020-15175)</strong><br/>CISA Known Exploited Vulnerabilities — 0 points</li><li><strong>Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability (CVE-2026-107105)</strong><br/>CISA Known Exploited Vulnerabilities — 0 points</li><li><strong>Trellix HX Console Server-Side Request Forgery Vulnerability (CVE-2026-13403)</strong><br/>CISA Known Exploited Vulnerabilities — 0 points</li><li><strong>Trellix HX Console Authentication Bypass by Spoofing Vulnerability (CVE-2026-107101)</strong><br/>CISA Known Exploited Vulnerabilities — 0 points</li><li><strong>PaperCut NG/MF Weak Authentication Vulnerability (CVE-2026-94182)</strong><br/>CISA Known Exploited Vulnerabilities — 0 points</li><li><strong>PaperCut MF Deserialization of Untrusted Data Vulnerability (CVE-2026-160619)</strong><br/>CISA Known Exploited Vulnerabilities — 0 points</li></ul>
+      </div>
+    </body>
+    </html>
