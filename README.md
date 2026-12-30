@@ -9,10 +9,11 @@ This project automatically gathers cybersecurity news, prioritizes stories for a
 - Groups closely related headlines, preserves their source coverage, and scores stories by engagement, known recency, keyword relevance, and CVE impact
 - Enriches CVEs with CISA KEV, EPSS and NVD data, showing `unknown` instead of guessing when a source is unavailable
 - Flags possible watchlist matches without claiming that the product is deployed or affected
-- Extracts common IOCs from story titles and URLs, including IPv4s, domains, MD5, SHA256, and CVE IDs
+- Extracts common IOCs from story titles, summaries, and URLs, including IPv4s, domains, MD5, SHA256, and CVE IDs
 - Saves daily briefing reports in markdown and HTML format
 - Sends the briefing to Slack, email, or Discord when configured
 - Supports scheduler generation for systemd and cron-based automation
+- Includes a GitHub Actions workflow that runs the briefing daily at 10:00 UTC
 
 ## News sources
 
@@ -47,6 +48,7 @@ Feed and enrichment HTTP requests are tried up to three times total. Between att
 - `pyproject.toml` — package metadata, runtime dependencies, and pytest configuration
 - `tests/` — offline unit tests (the network is faked; no internet needed)
 - `.github/workflows/ci.yml` — GitHub Actions test and lint workflow
+- `.github/workflows/daily.yml` — scheduled daily briefing workflow
 - `requirements.txt` — compatibility install pointing to the editable project
 - `.env.example` — example environment configuration
 - `LICENSE` — MIT license
@@ -164,6 +166,16 @@ Run linting as well:
 
 GitHub Actions runs pytest and Ruff on pushes and pull requests.
 
+The repository also includes a daily workflow that runs at 10:00 UTC and can
+be started manually from the Actions tab. Configure the required integrations
+as GitHub Actions secrets. Secrets are optional for disabled integrations;
+empty values fall back to application defaults where applicable.
+
+The workflow uploads the generated briefing files as a GitHub Actions artifact.
+In a public repository, artifacts are downloadable by anyone. Review generated
+briefings before making a repository public or using public artifacts, and do
+not upload private watchlists or other sensitive files.
+
 ## Vulnerability enrichment and "affects our stack"
 
 CVEs found in a story's title or summary are enriched from authoritative sources instead of guessed from the headline:
@@ -252,7 +264,10 @@ This writes files to the configured output directory:
 - `systemd/cybersec-agent.service`
 - `cybersec-agent.cron`
 
-The generated service and cron entry point to the project checkout containing `cybersec_agent.py`. The configured output directory is passed separately for generated reports.
+The generated service and cron entry point to the project checkout containing
+`cybersec_agent.py`. The configured output directory is passed separately for
+generated reports. Delivery integrations remain enabled according to the
+environment; use `--print-only` if no reports or notifications should be sent.
 
 Example systemd activation after reviewing the generated service:
 
@@ -273,8 +288,12 @@ crontab -e
 Add a line similar to:
 
 ```bash
-0 8 * * * /home/youruser/cybersec-agent/.venv/bin/python /home/youruser/cybersec-agent/cybersec_agent.py --output-dir /home/youruser/cybersec-agent/output --no-slack > /home/youruser/cybersec-agent/output/cron.log 2>&1
+0 8 * * * /home/youruser/cybersec-agent/.venv/bin/python /home/youruser/cybersec-agent/cybersec_agent.py --output-dir /home/youruser/cybersec-agent/output > /home/youruser/cybersec-agent/output/cron.log 2>&1
 ```
+
+GitHub Actions uses UTC for cron schedules. To run at a different local time,
+convert the desired time to UTC and update the schedule in
+`.github/workflows/daily.yml`.
 
 ## Notes
 
