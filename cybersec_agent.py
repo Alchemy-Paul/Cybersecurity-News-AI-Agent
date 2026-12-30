@@ -18,11 +18,11 @@ import requests
 import feedparser
 from difflib import SequenceMatcher
 from datetime import datetime, timedelta, timezone
-from textwrap import dedent
-from email.message import EmailMessage
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+import delivery
+import reporting
 from enrichment import KEV_URL, VulnEnricher, extract_cve_ids, severity_from_score
 from watchlist import load_watchlist, match_watchlist
 
@@ -1063,233 +1063,25 @@ class CybersecNewsAgent:
 
     def save_briefing(self, briefing):
         """Save briefing to file"""
-        timestamp = datetime.now().strftime("%Y-%m-%d")
-        filename = self.config["briefing_dir"] / f"briefing_{timestamp}.md"
-
-        with open(filename, "w") as f:
-            f.write(f"# Cybersecurity Daily Evidence Briefing\n")
-            f.write(f"**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
-            f.write("---\n\n")
-            f.write(briefing)
-
-        logger.info("Briefing saved to: %s", filename)
-        return filename
+        return reporting.save_briefing(self.config["briefing_dir"], briefing)
 
     def save_html_report(self, briefing):
         """Save a polished HTML report for local viewing in a browser."""
-        timestamp = datetime.now().strftime("%Y-%m-%d")
-        filename = self.config["briefing_dir"] / f"briefing_{timestamp}.html"
-        stories = self.stories[:8]
-        story_rows = "".join(
-            f"<li><strong>{html.escape(story.get('title',''))}</strong><br/>{html.escape(story.get('source',''))} — {story.get('points',0)} points</li>"
-            for story in stories
+        return reporting.save_html_report(
+            self.config["briefing_dir"], self.stories, briefing
         )
-        html_body = dedent(f"""
-        <!doctype html>
-        <html lang="en">
-        <head>
-          <meta charset="utf-8">
-          <title>Cybersecurity Daily Evidence Briefing</title>
-          <style>
-            body {{ font-family: Arial, sans-serif; margin: 2rem; color: #111827; }}
-            h1, h2 {{ color: #0f172a; }}
-            .card {{ border: 1px solid #d1d5db; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }}
-            code {{ background: #f3f4f6; padding: 0.2rem 0.4rem; border-radius: 4px; }}
-          </style>
-        </head>
-        <body>
-          <h1>Cybersecurity Daily Evidence Briefing</h1>
-          <p><strong>Generated:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-          <div class="card">
-            <h2>Briefing</h2>
-            <pre>{html.escape(briefing)}</pre>
-          </div>
-          <div class="card">
-            <h2>Top Stories</h2>
-            <ul>{story_rows}</ul>
-          </div>
-        </body>
-        </html>
-        """)
-
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(html_body)
-
-        logger.info("HTML report saved to: %s", filename)
-        return filename
 
     def send_to_email(self, briefing):
         """Send the briefing to an email recipient when configured."""
-        smtp_host = self.config.get("smtp_host", "")
-        smtp_port = int(self.config.get("smtp_port", 587))
-        smtp_user = self.config.get("smtp_user", "")
-        smtp_password = self.config.get("smtp_password", "")
-        smtp_from = self.config.get("smtp_from", "")
-        smtp_to = self.config.get("smtp_to", "")
-
-        if not all([smtp_host, smtp_from, smtp_to]):
-            return
-
-        try:
-            msg = EmailMessage()
-            msg["Subject"] = "Cybersecurity Daily Briefing"
-            msg["From"] = smtp_from
-            msg["To"] = smtp_to
-            msg.set_content(briefing)
-
-            with smtplib.SMTP(smtp_host, smtp_port) as server:
-                if smtp_user and smtp_password:
-                    server.starttls()
-                    server.login(smtp_user, smtp_password)
-                server.send_message(msg)
-
-            logger.info("Briefing sent to email successfully")
-        except Exception as e:
-            logger.error("Error sending email: %s", e)
+        delivery.send_email(self.config, briefing, smtplib.SMTP)
 
     def send_to_discord(self, briefing):
         """Send the briefing to Discord via webhook when configured."""
-        webhook_url = self.config.get("discord_webhook_url", "")
-        if not webhook_url:
-            return
-
-        try:
-            payload = {"content": briefing[:1900]}
-            response = requests.post(webhook_url, json=payload, timeout=10)
-            if response.status_code in {200, 204}:
-                logger.info("Briefing sent to Discord successfully")
-            else:
-                logger.error(
-                    "Discord error: %s - %s", response.status_code, response.text
-                )
-        except Exception as e:
-            logger.error("Error sending to Discord: %s", e)
+        delivery.send_discord(self.config, briefing, requests.post)
 
     def send_to_slack(self, briefing):
         """Send the complete briefing with Markdown headings adapted for Slack."""
-        webhook_url = self.config.get("slack_webhook_url", "")
-        if not webhook_url:
-            logger.warning(
-                "No Slack webhook URL configured. Set SLACK_WEBHOOK_URL in your "
-                "environment or .env file."
-            )
-            return
-
-        date_str = datetime.now().strftime("%b %d, %Y")
-
-        def escape_mrkdwn(value):
-            return (
-                str(value)
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-            )
-
-        def inline_mrkdwn(text):
-            text = re.sub(
-                r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-                lambda match: (
-                    f"<{match.group(2)}|{escape_mrkdwn(match.group(1))}>"
-                ),
-                text,
-            )
-            text = re.sub(r"\*\*(.+?)\*\*", r"*\1*", text)
-            return text
-
-        blocks = []
-        body_lines = []
-
-        def flush_body():
-            while body_lines:
-                chunk = ""
-                while body_lines and len(chunk) + len(body_lines[0]) + 1 <= 3000:
-                    line = body_lines.pop(0)
-                    chunk += ("\n" if chunk else "") + line
-                if not chunk and body_lines:
-                    line = body_lines.pop(0)
-                    chunk = line[:3000]
-                    remainder = line[3000:]
-                    if remainder:
-                        body_lines.insert(0, remainder)
-                if chunk:
-                    blocks.append({
-                        "type": "section",
-                        "text": {"type": "mrkdwn", "text": chunk},
-                    })
-
-        has_title = False
-        for line in briefing.splitlines():
-            heading = re.match(r"^(#{1,6})\s+(.*)$", line)
-            if heading:
-                level, title = len(heading.group(1)), inline_mrkdwn(heading.group(2))
-                if level == 1 and not has_title:
-                    plain_title = re.sub(r"[*_`]", "", title)
-                    blocks.append({
-                        "type": "header",
-                        "text": {
-                            "type": "plain_text",
-                            "text": plain_title[:150],
-                            "emoji": True,
-                        },
-                    })
-                    has_title = True
-                    continue
-                if level == 2:
-                    flush_body()
-                    blocks.extend([
-                        {"type": "divider"},
-                        {
-                            "type": "section",
-                            "text": {"type": "mrkdwn", "text": f"*{title}*"},
-                        },
-                    ])
-                else:
-                    body_lines.append(f"*{title}*")
-                continue
-
-            if line.startswith("> "):
-                line = f"_{inline_mrkdwn(line[2:])}_"
-            else:
-                line = inline_mrkdwn(line)
-                line = re.sub(r"^(\s*)- ", r"\1• ", line)
-            body_lines.append(line)
-        flush_body()
-
-        if not has_title:
-            blocks.insert(0, {
-                "type": "header",
-                "text": {
-                    "type": "plain_text",
-                    "text": "🛡️ Daily Security Briefing",
-                    "emoji": True,
-                },
-            })
-
-        if len(blocks) > 50:
-            logger.error(
-                "Slack briefing exceeds the 50-block limit; no partial report was sent."
-            )
-            return
-
-        slack_message = {
-            "text": f"Daily Security Briefing — {date_str}",
-            "blocks": blocks,
-        }
-        
-        try:
-            response = requests.post(
-                webhook_url,
-                json=slack_message,
-                timeout=10
-            )
-            if response.status_code == 200:
-                logger.info("Briefing sent to Slack successfully")
-            else:
-                logger.error(
-                    "Slack error: %s - %s", response.status_code, response.text
-                )
-        except Exception as e:
-            logger.error("Error sending to Slack: %s", e)
+        delivery.send_slack(self.config, briefing, requests.post)
 
     def display_briefing(self, briefing):
         """Display briefing in terminal"""
