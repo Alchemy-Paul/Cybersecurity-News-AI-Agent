@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from reporting import save_html_report
+from reporting import save_briefing, save_html_report
 
 
 def test_html_report_renders_markdown_and_security_badges(tmp_path):
@@ -27,3 +27,29 @@ def test_html_report_renders_markdown_and_security_badges(tmp_path):
     assert 'class="badge badge-kev"' in content
     assert "<blockquote>" in content
     assert 'href="../index.html"' in content
+
+
+def test_briefing_outputs_do_not_duplicate_header(tmp_path):
+    briefing = """# Cybersecurity Daily Evidence Briefing
+
+**Generated:** 2026-12-30 18:36
+
+## Reported Stories
+"""
+
+    markdown_report = save_briefing(
+        tmp_path,
+        briefing,
+        now=datetime(2026, 12, 30, 18, 36, 53),
+    )
+    html_report = save_html_report(
+        tmp_path,
+        [],
+        briefing,
+        now=datetime(2026, 12, 30, 18, 36, 53),
+    )
+
+    assert markdown_report.read_text(encoding="utf-8") == briefing
+    html_content = html_report.read_text(encoding="utf-8")
+    assert html_content.count("<h1>Cybersecurity Daily Evidence Briefing</h1>") == 1
+    assert html_content.count("<h1>") == 1

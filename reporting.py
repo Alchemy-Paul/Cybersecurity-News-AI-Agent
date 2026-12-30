@@ -15,9 +15,6 @@ def save_briefing(briefing_dir, briefing, now=None):
     filename = briefing_dir / f"briefing_{now.strftime('%Y-%m-%d')}.md"
 
     with filename.open("w", encoding="utf-8") as report:
-        report.write("# Cybersecurity Daily Evidence Briefing\n")
-        report.write(f"**Generated:** {now.strftime('%Y-%m-%d %H:%M:%S')}\n\n")
-        report.write("---\n\n")
         report.write(briefing)
 
     logger.info("Briefing saved to: %s", filename)
@@ -28,7 +25,14 @@ def save_html_report(briefing_dir, stories, briefing, now=None):
     """Save a browser-readable HTML report and return its path."""
     now = now or datetime.now()
     filename = briefing_dir / f"briefing_{now.strftime('%Y-%m-%d')}.html"
-    rendered = markdown.markdown(briefing, extensions=["sane_lists"])
+    briefing_body = re.sub(
+        r"\A\s*# Cybersecurity Daily Evidence Briefing\s*\n+"
+        r"\*\*Generated:\*\*[^\n]*\n+",
+        "",
+        briefing,
+        count=1,
+    )
+    rendered = markdown.markdown(briefing_body, extensions=["sane_lists"])
     rendered = re.sub(
         r'<a href="([^"]+)">',
         r'<a href="\1" target="_blank" rel="noopener noreferrer">',
