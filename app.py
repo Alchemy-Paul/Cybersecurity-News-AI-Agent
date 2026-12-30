@@ -52,7 +52,7 @@ def build_config():
         output_dir=Path(os.getenv("OUTPUT_DIR", str(DEFAULT_OUTPUT_DIR))),
         slack_webhook_url=os.getenv("SLACK_WEBHOOK_URL", ""),
         smtp_host=os.getenv("SMTP_HOST", ""),
-        smtp_port=int(os.getenv("SMTP_PORT", "587")),
+        smtp_port=int(os.getenv("SMTP_PORT") or "587"),
         smtp_user=os.getenv("SMTP_USER", ""),
         smtp_password=os.getenv("SMTP_PASSWORD", ""),
         smtp_from=os.getenv("SMTP_FROM", ""),
@@ -62,7 +62,7 @@ def build_config():
         watchlist_file=os.getenv(
             "WATCHLIST_FILE", str(Path(__file__).resolve().parent / "watchlist.txt")
         ),
-        max_story_count=int(os.getenv("MAX_STORY_COUNT", "12")),
+        max_story_count=int(os.getenv("MAX_STORY_COUNT") or "12"),
         send_to_slack=bool(os.getenv("SLACK_WEBHOOK_URL", "")),
     )
     return settings.to_dict()
@@ -83,7 +83,7 @@ class CybersecNewsAgent:
         self.config["ioc_dir"] = self.config["output_dir"] / "ioc_watchlists"
         self.config["briefing_dir"].mkdir(parents=True, exist_ok=True)
         self.config["ioc_dir"].mkdir(parents=True, exist_ok=True)
-        self.config.setdefault("max_story_count", int(os.getenv("MAX_STORY_COUNT", "12")))
+        self.config.setdefault("max_story_count", int(os.getenv("MAX_STORY_COUNT") or "12"))
         self.config.setdefault("send_to_slack", bool(os.getenv("SLACK_WEBHOOK_URL", "")))
         self.config.setdefault("save_outputs", True)
         self.config.setdefault("enrich", True)

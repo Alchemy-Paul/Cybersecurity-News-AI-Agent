@@ -11,6 +11,7 @@ PROJECT_ROOT = str(Path(__file__).resolve().parents[1])
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+from app import build_config
 from cybersec_agent import CONFIG, CybersecNewsAgent
 from enrichment import VulnEnricher
 from tests.fakes import FakeHttp
@@ -58,6 +59,17 @@ class CybersecAgentTests(unittest.TestCase):
             http=FakeHttp(**kwargs),
             sleep=lambda _: None,
         )
+
+    def test_empty_numeric_environment_values_use_defaults(self):
+        with patch.dict(
+            os.environ,
+            {"SMTP_PORT": "", "MAX_STORY_COUNT": ""},
+            clear=True,
+        ):
+            config = build_config()
+
+        self.assertEqual(config["smtp_port"], 587)
+        self.assertEqual(config["max_story_count"], 12)
 
     def test_sanitize_text_removes_html_and_truncates(self):
         raw = "<p>Hello <b>world</b> &amp; friends</p>"

@@ -61,13 +61,13 @@ def generate_triage_questions(stories, sanitize_text, post):
 
     try:
         response = post(
-            os.getenv("GROQ_ENDPOINT", DEFAULT_GROQ_ENDPOINT),
+            os.getenv("GROQ_ENDPOINT") or DEFAULT_GROQ_ENDPOINT,
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
             json={
-                "model": os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
+                "model": os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL,
                 "max_tokens": 700,
                 "response_format": {"type": "json_object"},
                 "messages": [
