@@ -3,10 +3,12 @@
 import argparse
 import logging
 import os
+import shlex
 import sys
 from pathlib import Path
 
 logger = logging.getLogger("cybersec_agent.cli")
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 def parse_args(default_output_dir):
@@ -53,6 +55,7 @@ def parse_args(default_output_dir):
 def build_scheduler_files(output_dir):
     """Create sample systemd and cron files for scheduled runs."""
     output_dir = Path(output_dir).resolve()
+    agent_script = PROJECT_ROOT / "cybersec_agent.py"
     service_dir = output_dir / "systemd"
     service_dir.mkdir(parents=True, exist_ok=True)
 
@@ -63,10 +66,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory={output_dir}
-ExecStart={Path(sys.executable).resolve()} {output_dir / 'cybersec_agent.py'} --output-dir {output_dir} --no-slack
+WorkingDirectory={PROJECT_ROOT}
+ExecStart={shlex.quote(str(Path(sys.executable).resolve()))} {shlex.quote(str(agent_script))} --output-dir {shlex.quote(str(output_dir))}
 User={os.getenv('USER', 'root')}
-Environment=PYTHONPATH={output_dir}
+Environment=PYTHONPATH={PROJECT_ROOT}
 
 [Install]
 WantedBy=multi-user.target
@@ -76,8 +79,8 @@ WantedBy=multi-user.target
         f"{os.getenv('CRON_SCHEDULE', '0 8 * * *')} "
         f"{os.getenv('USER', 'root')} "
         f"{Path(sys.executable).resolve()} "
-        f"{output_dir / 'cybersec_agent.py'} "
-        f"--output-dir {output_dir} --no-slack "
+        f"{shlex.quote(str(agent_script))} "
+        f"--output-dir {shlex.quote(str(output_dir))} "
         f"> {output_dir / 'cron.log'} 2>&1\n"
     )
 

@@ -1,6 +1,6 @@
 """Typed application settings."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from enrichment import KEV_URL
@@ -59,25 +59,4 @@ class Settings:
     ioc_dir: Path | None = None
 
     def to_dict(self):
-        return {
-            "news_sources": self.news_sources,
-            "keywords_priority": self.keywords_priority,
-            "output_dir": self.output_dir,
-            "slack_webhook_url": self.slack_webhook_url,
-            "smtp_host": self.smtp_host,
-            "smtp_port": self.smtp_port,
-            "smtp_user": self.smtp_user,
-            "smtp_password": self.smtp_password,
-            "smtp_from": self.smtp_from,
-            "smtp_to": self.smtp_to,
-            "discord_webhook_url": self.discord_webhook_url,
-            "nvd_api_key": self.nvd_api_key,
-            "watchlist_file": self.watchlist_file,
-            "max_story_count": self.max_story_count,
-            "send_to_slack": self.send_to_slack,
-            "save_outputs": self.save_outputs,
-            "enrich": self.enrich,
-            "print_only": self.print_only,
-            "briefing_dir": self.briefing_dir,
-            "ioc_dir": self.ioc_dir,
-        }
+        return asdict(self)

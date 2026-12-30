@@ -67,3 +67,14 @@ def test_extract_iocs_filters_known_source_domains():
     assert iocs["cve"] == ["CVE-2026-12345"]
     assert "github.com" not in iocs["domain"]
     assert "example.com" in iocs["domain"]
+
+
+def test_extract_iocs_scans_story_summaries():
+    iocs = extract_iocs([{
+        "title": "Security advisory",
+        "summary": "Affected host 192.0.2.10 references 44d88612fea8a8f36de82e1278abb02f.",
+        "url": "https://example.com/report",
+    }])
+
+    assert iocs["ipv4"] == ["192.0.2.10"]
+    assert iocs["md5"] == ["44d88612fea8a8f36de82e1278abb02f"]

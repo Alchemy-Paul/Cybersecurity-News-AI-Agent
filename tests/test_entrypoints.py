@@ -1,7 +1,10 @@
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+from cli import build_scheduler_files
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,4 +37,18 @@ def test_readme_cli_flags_match_help_output():
     ).stdout
     cli_flags = re.findall(r"(?<!\S)--[a-z][a-z-]*\b", help_output)
 
-    assert documented_flags == cli_flags or set(documented_flags) == set(cli_flags)
+    assert documented_flags == cli_flags
+
+
+def test_scheduler_files_point_at_project_entry_point():
+    with tempfile.TemporaryDirectory() as output_dir:
+        service_path, cron_path = build_scheduler_files(output_dir)
+
+        service = service_path.read_text(encoding="utf-8")
+        cron = cron_path.read_text(encoding="utf-8")
+
+        assert f"WorkingDirectory={PROJECT_ROOT}" in service
+        assert str(PROJECT_ROOT / "cybersec_agent.py") in service
+        assert str(PROJECT_ROOT / "cybersec_agent.py") in cron
+        assert "--no-slack" not in service
+        assert "--no-slack" not in cron

@@ -50,5 +50,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cybersecurity-briefing-${{ github.run_id }}
-          path: ${{ runner.temp }}/cybersec-output
+          path: ${{ runner.temp }}/cybersec-output/briefings
           if-no-files-found: warn

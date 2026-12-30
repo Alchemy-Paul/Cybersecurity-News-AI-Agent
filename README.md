@@ -193,12 +193,12 @@ Command-line flags:
 
 - `--help`: Show the available options and exit
 - `--output-dir`: Set the output directory for generated briefing and IOC files
-- `--max-stories`: Limit the number of stories included in the briefing
 - `--no-slack`: Disable Slack delivery
 - `--no-save`: Skip writing briefing, HTML, and IOC report files; enrichment cache data may still be written
-- `--print-only`: Print the briefing without saving reports or sending it to Slack, email, or Discord
+- `--max-stories`: Limit the number of stories included in the briefing
 - `--no-enrich`: Skip KEV / EPSS / NVD lookups (CVE severity will be unknown)
 - `--watchlist`: Path to your watchlist file (default `watchlist.txt` or `WATCHLIST_FILE`)
+- `--print-only`: Print the briefing without saving reports or sending it to Slack, email, or Discord
 
 `--no-slack` disables only Slack delivery. Email and Discord are sent when their required settings are configured, unless `--print-only` is set.
 
@@ -209,7 +209,7 @@ The `--print-only` flag also suppresses saving Markdown, HTML, and IOC reports.
 The script creates these folders automatically when needed:
 
 - `output/briefings/` — markdown and HTML briefing reports named like `briefing_YYYY-MM-DD.md` and `briefing_YYYY-MM-DD.html`
-- `output/ioc_watchlists/` — candidate IOC reference files extracted from news titles and URLs; validate them before detection or blocking use
+- `output/ioc_watchlists/` — candidate IOC reference files extracted from news titles, summaries, and URLs; validate them before detection or blocking use
 - `output/cache/` — on-disk enrichment cache for CISA KEV, EPSS, and NVD responses
 
 Each run logs a summary of extracted IOCs and the final output paths.
@@ -252,7 +252,7 @@ This writes files to the configured output directory:
 - `systemd/cybersec-agent.service`
 - `cybersec-agent.cron`
 
-The generated service and cron entry assume `cybersec_agent.py` is in the configured output directory. Set that directory to your project checkout (the directory containing the script), or edit the generated paths to point to your checkout before activating them.
+The generated service and cron entry point to the project checkout containing `cybersec_agent.py`. The configured output directory is passed separately for generated reports.
 
 Example systemd activation after reviewing the generated service:
 
