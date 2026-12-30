@@ -71,7 +71,7 @@ CONFIG = build_config()
 
 class CybersecNewsAgent:
     def __init__(self, config=None):
-        self.config = config or build_config()
+        self.config = config if config is not None else CONFIG
         self.stories = []
         self.iocs = {}
         self.config["output_dir"].mkdir(parents=True, exist_ok=True)

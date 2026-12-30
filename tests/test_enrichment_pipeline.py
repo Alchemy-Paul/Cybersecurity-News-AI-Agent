@@ -1,10 +1,10 @@
-from app import CybersecNewsAgent
+from app import CybersecNewsAgent, build_config
 from enrichment import VulnEnricher
 from tests.fakes import FakeHttp
 
 
 def make_agent():
-    agent = CybersecNewsAgent()
+    agent = CybersecNewsAgent(config=build_config())
     agent.enricher = VulnEnricher(
         http=FakeHttp(),
         sleep=lambda _: None,
@@ -67,7 +67,7 @@ def test_kev_outage_does_not_claim_not_exploited():
 
 
 def test_no_enrich_leaves_everything_unknown_and_offline():
-    agent = CybersecNewsAgent()
+    agent = CybersecNewsAgent(config=build_config())
     agent.config["enrich"] = False
     agent.stories = [{
         "title": "Bug CVE-2026-1111",
