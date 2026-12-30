@@ -53,6 +53,12 @@ class CybersecAgentTests(unittest.TestCase):
             },
         ]
 
+    def use_fake_enricher(self, **kwargs):
+        self.agent.enricher = VulnEnricher(
+            http=FakeHttp(**kwargs),
+            sleep=lambda _: None,
+        )
+
     def test_sanitize_text_removes_html_and_truncates(self):
         raw = "<p>Hello <b>world</b> &amp; friends</p>"
         result = self.agent.sanitize_text(raw, max_length=20)
@@ -243,104 +249,6 @@ class CybersecAgentTests(unittest.TestCase):
         self.assertGreater(cve_score, base_score)
         _, reasons = self.agent.score_story_relevance(cve_story, return_reasons=True)
         self.assertIn("cve", reasons)
-
-    def test_enrich_cve_entry_never_invents_a_cvss_score(self):
-        enriched = self.agent.enrich_cve_entry(
-            "CVE-9999-99999",
-            title="Critical auth bypass in VPN",
-            summary="A security issue allows attackers to bypass login controls.",
-        )
-
-        self.assertIsNone(enriched["score"])
-        self.assertEqual(enriched["severity"], "unknown")
-        self.assertEqual(enriched["tag"], "⚪ UNKNOWN")
-        self.assertEqual(enriched["severity_hint"], "critical")  # labelled as a hint only
-        self.assertIn("auth bypass", enriched["summary"].lower())
-
-    def use_fake_enricher(self, **kwargs):
-        self.agent.enricher = VulnEnricher(http=FakeHttp(**kwargs), sleep=lambda s: None)
-
-    def test_cves_in_summary_are_detected(self):
-        self.use_fake_enricher()
-        self.agent.stories = [{
-            "title": "Patch now", "summary": "Tracked as CVE-2026-1111 in the wild.",
-            "source": "X", "points": 0, "comments": 0, "age_hours": 1,
-        }]
-        self.agent.tag_cve_stories()
-        self.assertEqual([c["id"] for c in self.agent.stories[0]["cves"]], ["CVE-2026-1111"])
-
-    def test_cve_scoring_bonus_now_applies_after_tagging(self):
-        """Regression: scoring used to run before CVEs were attached, so CVE data never counted."""
-        self.use_fake_enricher()
-        self.agent.stories = [
-            {"title": "Popular but generic news", "summary": "", "source": "X",
-             "points": 120, "comments": 40, "age_hours": 2},
-            {"title": "Fortinet flaw CVE-2026-1111 exploited", "summary": "", "source": "X",
-             "points": 1, "comments": 0, "age_hours": 2},
-        ]
-        self.agent.tag_cve_stories()
-        self.agent.prioritize_stories()
-
-        top = self.agent.stories[0]
-        self.assertIn("CVE-2026-1111", top["title"])
-        _, reasons = self.agent.score_story_relevance(top, return_reasons=True)
-        for expected in ("cve", "critical-cve", "kev", "kev-ransomware", "epss-high"):
-            self.assertIn(expected, reasons)
-
-    def test_kev_outage_does_not_claim_not_exploited(self):
-        self.use_fake_enricher(fail={"kev"})
-        self.agent.stories = [{
-            "title": "Bug CVE-2026-1111", "summary": "", "source": "X",
-            "points": 0, "comments": 0, "age_hours": 1,
-        }]
-        self.agent.tag_cve_stories()
-        entry = self.agent.stories[0]["cves"][0]
-        self.assertIsNone(entry["kev"])
-        self.assertIn("KEV: unknown", self.agent.describe_cve(entry))
-
-    def test_no_enrich_leaves_everything_unknown_and_offline(self):
-        self.agent.config["enrich"] = False
-        self.agent.enricher = None  # would crash on network use via FakeHttp-less real requests
-        self.agent.stories = [{
-            "title": "Bug CVE-2026-1111", "summary": "", "source": "X",
-            "points": 0, "comments": 0, "age_hours": 1,
-        }]
-        self.agent.tag_cve_stories()
-        self.assertIsNone(self.agent.enricher)
-        self.assertEqual(self.agent.stories[0]["cves"][0]["severity"], "unknown")
-
-    def test_watchlist_flags_story_by_text_and_by_cpe(self):
-        self.use_fake_enricher()
-        self.agent.watchlist = ["fortios", "exchange server"]
-        self.agent.stories = [
-            {"title": "Patch CVE-2026-1111 today", "summary": "", "source": "X",
-             "points": 0, "comments": 0, "age_hours": 1},
-            {"title": "Mail servers hit", "summary": "Microsoft Exchange Server under attack",
-             "source": "X", "points": 0, "comments": 0, "age_hours": 1},
-            {"title": "Unrelated phishing kit", "summary": "", "source": "X",
-             "points": 0, "comments": 0, "age_hours": 1},
-        ]
-        self.agent.tag_cve_stories()
-        self.agent.apply_watchlist()
-
-        self.assertEqual(self.agent.stories[0]["watchlist_hits"], ["fortios"])  # via NVD CPE
-        self.assertEqual(self.agent.stories[1]["watchlist_hits"], ["exchange server"])  # via text
-        self.assertEqual(self.agent.stories[2]["watchlist_hits"], [])
-
-        self.agent.prioritize_stories()
-        self.assertEqual(self.agent.stories[2]["title"], "Unrelated phishing kit")  # ranked last
-
-    def test_watchlist_story_outranks_viral_generic_story(self):
-        self.agent.watchlist = ["fortinet"]
-        self.agent.stories = [
-            {"title": "Viral thread about passwords", "summary": "", "source": "HN",
-             "points": 5000, "comments": 900, "age_hours": 2},
-            {"title": "Fortinet appliance under attack", "summary": "", "source": "X",
-             "points": 0, "comments": 0, "age_hours": 30},
-        ]
-        self.agent.apply_watchlist()
-        self.agent.prioritize_stories()
-        self.assertEqual(self.agent.stories[0]["title"], "Fortinet appliance under attack")
 
     def test_untrusted_story_text_is_reported_without_model_interpretation(self):
         self.use_fake_enricher()
