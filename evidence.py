@@ -3,7 +3,6 @@
 import logging
 from datetime import datetime
 
-
 logger = logging.getLogger("cybersec_agent.evidence")
 
 

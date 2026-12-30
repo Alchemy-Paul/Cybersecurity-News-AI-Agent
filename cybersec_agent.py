@@ -3,21 +3,21 @@
 
 import logging
 import os
-import requests
-import smtplib
-import time
+import smtplib  # noqa: F401
+import time  # noqa: F401
 from pathlib import Path
+
+import requests  # noqa: F401
 
 import cli
 from app import (
     CONFIG,
-    CybersecNewsAgent,
-    DEFAULT_GROQ_MODEL,
-    DEFAULT_GROQ_ENDPOINT,
     DEFAULT_OUTPUT_DIR,
+    CybersecNewsAgent,
     load_env_file,
 )
-
+from app import DEFAULT_GROQ_ENDPOINT as DEFAULT_GROQ_ENDPOINT
+from app import DEFAULT_GROQ_MODEL as DEFAULT_GROQ_MODEL
 
 load_env_file()
 

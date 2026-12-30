@@ -8,7 +8,6 @@ from datetime import datetime
 
 import requests
 
-
 logger = logging.getLogger("cybersec_agent.sources")
 
 RETRY_ATTEMPTS = 3

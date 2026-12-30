@@ -8,7 +8,6 @@ from email.utils import parsedate_to_datetime
 
 from enrichment import extract_cve_ids
 
-
 logger = logging.getLogger("cybersec_agent.processing")
 
 IOC_PATTERNS = {

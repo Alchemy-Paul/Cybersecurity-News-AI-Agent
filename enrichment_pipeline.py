@@ -2,9 +2,8 @@
 
 import logging
 
-from enrichment import VulnEnricher, extract_cve_ids, severity_from_score
+from enrichment import extract_cve_ids, severity_from_score
 from watchlist import match_watchlist
-
 
 logger = logging.getLogger("cybersec_agent.enrichment_pipeline")
 

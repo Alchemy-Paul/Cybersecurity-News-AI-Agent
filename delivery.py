@@ -5,7 +5,6 @@ import re
 from datetime import datetime
 from email.message import EmailMessage
 
-
 logger = logging.getLogger(__name__)
 
 

@@ -1,5 +1,3 @@
-from contextlib import redirect_stdout
-from io import StringIO
 import json
 import os
 import re
@@ -7,6 +5,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock, patch
 

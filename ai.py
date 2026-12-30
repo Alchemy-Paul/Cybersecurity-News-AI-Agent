@@ -7,7 +7,6 @@ import re
 
 from enrichment import extract_cve_ids
 
-
 logger = logging.getLogger("cybersec_agent.ai")
 
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"

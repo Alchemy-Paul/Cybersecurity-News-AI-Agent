@@ -1,4 +1,9 @@
-from processing import deduplicate_stories, extract_iocs, parse_date, score_story_relevance
+from processing import (
+    deduplicate_stories,
+    extract_iocs,
+    parse_date,
+    score_story_relevance,
+)
 
 
 def test_parse_date_supports_iso_and_unknown_values():

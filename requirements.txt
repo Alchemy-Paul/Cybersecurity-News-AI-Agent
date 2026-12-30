@@ -1,3 +1,2 @@
-requests>=2.31.0
-feedparser>=6.0.10
-pytest>=9.1.1
+# Compatibility entry point. Canonical dependencies are defined in pyproject.toml.
+-e .

@@ -6,7 +6,6 @@ import os
 import sys
 from pathlib import Path
 
-
 logger = logging.getLogger("cybersec_agent.cli")
 
 
