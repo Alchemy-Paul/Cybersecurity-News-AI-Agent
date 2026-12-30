@@ -31,9 +31,19 @@ Feed and enrichment HTTP requests are tried up to three times total. Between att
 
 ## Repository layout
 
-- `cybersec_agent.py` — main application and CLI entry point
+- `cybersec_agent.py` — compatibility and CLI entry point
+- `app.py` — application orchestration
+- `ai.py` — Groq triage-question generation and validation
+- `cli.py` — command-line argument parsing and scheduler generation
+- `delivery.py` — Slack, email, and Discord delivery
+- `evidence.py` — evidence briefing rendering
+- `processing.py` — normalization, deduplication, scoring, prioritization, and IOC extraction
+- `sources.py` — RSS, KEV, Hacker News, Reddit, and article-summary fetching
+- `enrichment_pipeline.py` — CVE enrichment and watchlist orchestration
+- `reporting.py` — Markdown and HTML report persistence
 - `enrichment.py` — CISA KEV, EPSS and NVD lookups with an on-disk cache
 - `watchlist.py` — watchlist loading and matching
+- `pyproject.toml` — package metadata, runtime dependencies, and pytest configuration
 - `tests/` — offline unit tests (the network is faked; no internet needed)
 - `.env.example` — example environment configuration
 - `LICENSE` — MIT license
