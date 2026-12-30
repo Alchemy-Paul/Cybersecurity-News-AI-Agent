@@ -66,7 +66,6 @@ def build_config():
     return settings.to_dict()
 
 
-load_env_file()
 CONFIG = build_config()
 
 

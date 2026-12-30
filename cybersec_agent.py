@@ -14,12 +14,9 @@ from app import (
     CONFIG,
     DEFAULT_OUTPUT_DIR,
     CybersecNewsAgent,
-    load_env_file,
 )
 from app import DEFAULT_GROQ_ENDPOINT as DEFAULT_GROQ_ENDPOINT
 from app import DEFAULT_GROQ_MODEL as DEFAULT_GROQ_MODEL
-
-load_env_file()
 
 
 def parse_args():
