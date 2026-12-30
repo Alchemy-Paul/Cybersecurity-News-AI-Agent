@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cybersec-news-agent"
+version = "1.0.0"
+description = "Cybersecurity news evidence briefing agent"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = [
+    "feedparser>=6.0.10",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=9.1.1",
+]
+
+[project.scripts]
+cybersec-agent = "cybersec_agent:main"
+
+[tool.setuptools]
+py-modules = [
+    "ai",
+    "app",
+    "cli",
+    "delivery",
+    "enrichment",
+    "enrichment_pipeline",
+    "evidence",
+    "processing",
+    "reporting",
+    "sources",
+    "watchlist",
+    "cybersec_agent",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
