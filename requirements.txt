@@ -1,2 +1,3 @@
 # Compatibility entry point. Canonical dependencies are defined in pyproject.toml.
 -e .
+markdown>=3.7
