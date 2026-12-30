@@ -43,8 +43,11 @@ Feed and enrichment HTTP requests are tried up to three times total. Between att
 - `reporting.py` — Markdown and HTML report persistence
 - `enrichment.py` — CISA KEV, EPSS and NVD lookups with an on-disk cache
 - `watchlist.py` — watchlist loading and matching
+- `settings.py` — typed application settings and default source configuration
 - `pyproject.toml` — package metadata, runtime dependencies, and pytest configuration
 - `tests/` — offline unit tests (the network is faked; no internet needed)
+- `.github/workflows/ci.yml` — GitHub Actions test and lint workflow
+- `requirements.txt` — compatibility install pointing to the editable project
 - `.env.example` — example environment configuration
 - `LICENSE` — MIT license
 - `docs/screenshots/` — project screenshots
@@ -115,17 +118,31 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-4. Install dependencies:
+4. Install the project and dependencies:
 
 ```bash
-pip install -r requirements.txt
+pip install -e ".[test]"
 ```
+
+`requirements.txt` remains available as a compatibility entry point for older
+workflows. New installations should use `pyproject.toml` as the canonical
+dependency source.
 
 5. Run the agent:
 
 ```bash
 .venv/bin/python cybersec_agent.py
 ```
+
+For a local dry run that prints the briefing without saving reports or sending
+notifications:
+
+```bash
+.venv/bin/python cybersec_agent.py --print-only --no-enrich --max-stories 3
+```
+
+The print-only run still fetches and deduplicates news, but disables CVE
+enrichment and suppresses Slack, email, Discord, Markdown, HTML, and IOC output.
 
 The report’s evidence section is deterministic. If `GROQ_API_KEY` is configured, Groq may add a clearly separated section of AI-generated triage questions with validated story citations. Publisher-provided text is treated as untrusted input, and generated questions containing CVE IDs, severity labels, or CVSS scores absent from that story’s enrichment are rejected. The questions remain separate from verified CVE data and are hypotheses, not confirmed findings or remediation instructions. If no key is configured or the API fails, the evidence briefing is still generated without AI questions.
 
@@ -138,6 +155,14 @@ The test suite runs without external network access. Use the project virtual env
 ```
 
 It covers feed retry behavior, CISA KEV aggregation, vendor advisories, CVE enrichment fallbacks, evidence generation, watchlist matching, story scoring, and output behavior.
+
+Run linting as well:
+
+```bash
+./.venv/bin/python -m ruff check .
+```
+
+GitHub Actions runs pytest and Ruff on pushes and pull requests.
 
 ## Vulnerability enrichment and "affects our stack"
 
@@ -176,6 +201,8 @@ Command-line flags:
 - `--watchlist`: Path to your watchlist file (default `watchlist.txt` or `WATCHLIST_FILE`)
 
 `--no-slack` disables only Slack delivery. Email and Discord are sent when their required settings are configured, unless `--print-only` is set.
+
+The `--print-only` flag also suppresses saving Markdown, HTML, and IOC reports.
 
 ## Output artifacts
 
