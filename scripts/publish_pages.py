@@ -6,8 +6,8 @@ import html
 import re
 import shutil
 import xml.etree.ElementTree as ET
-from email.utils import format_datetime
 from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 DATE_PATTERN = re.compile(r"briefing_(\d{4}-\d{2}-\d{2})\.html$")
