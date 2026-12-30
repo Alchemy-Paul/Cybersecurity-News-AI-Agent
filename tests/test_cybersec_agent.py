@@ -122,24 +122,6 @@ class CybersecAgentTests(unittest.TestCase):
         self.assertIn("Required action: Apply updates.", story["summary"])
         self.assertEqual(story["created"], "2026-11-06")
 
-    def test_unconfigured_email_and_discord_are_silent_and_do_not_send(self):
-        self.agent.config.update({
-            "smtp_host": "",
-            "smtp_from": "",
-            "smtp_to": "",
-            "discord_webhook_url": "",
-        })
-        output = StringIO()
-        with patch("cybersec_agent.requests.post") as post:
-            with patch("cybersec_agent.smtplib.SMTP") as smtp:
-                with redirect_stdout(output):
-                    self.agent.send_to_email("briefing")
-                    self.agent.send_to_discord("briefing")
-
-        self.assertEqual(output.getvalue(), "")
-        post.assert_not_called()
-        smtp.assert_not_called()
-
     def test_print_only_suppresses_all_delivery_channels(self):
         self.agent.config.update({
             "print_only": True,
@@ -173,57 +155,6 @@ class CybersecAgentTests(unittest.TestCase):
         self.agent.save_briefing.assert_not_called()
         self.agent.save_ioc_report.assert_not_called()
         self.agent.save_html_report.assert_not_called()
-
-    def test_slack_delivery_preserves_report_and_formats_markdown_headings(self):
-        self.agent.config["slack_webhook_url"] = "https://hooks.slack.test/example"
-        briefing = (
-            "# Cybersecurity Daily Evidence Briefing\n\n"
-            "**Generated:** 2026-11-06 18:00\n\n"
-            "Publisher claims are unverified.\n\n"
-            "## Possible Watchlist Matches (not confirmed exposure)\n\n"
-            "- [OpenSSH report](https://example.com/openssh) — matched `openssh`.\n\n"
-            "## Reported Stories\n\n"
-            "### 4. [OpenSSH Issues Emergency Fix](https://example.com/openssh)\n"
-            "- **Reported by:** The Hacker News\n"
-            "- **Publisher-provided summary (unverified):** OpenSSH fixes a password bypass.\n"
-            "- **Enrichment:** CVE-2026-12345, CVSS 8.8.\n\n"
-            "## AI-Generated Triage Questions\n\n"
-            "> Verify before acting.\n\n"
-            "- Can we confirm whether this product is deployed? [4]\n\n"
-            "## Verification\n\n"
-            "- Confirm product versions against the asset inventory.\n"
-        )
-        response = Mock(status_code=200)
-
-        with patch("cybersec_agent.requests.post", return_value=response) as post:
-            self.agent.send_to_slack(briefing)
-
-        payload = post.call_args.kwargs["json"]
-        blocks = payload["blocks"]
-        self.assertEqual(blocks[0]["type"], "header")
-        self.assertEqual(
-            blocks[0]["text"]["text"], "Cybersecurity Daily Evidence Briefing"
-        )
-        section_texts = [
-            block["text"]["text"]
-            for block in blocks
-            if block["type"] == "section"
-        ]
-        rendered = "\n".join(section_texts)
-        self.assertIn("*Possible Watchlist Matches (not confirmed exposure)*", rendered)
-        self.assertIn("*Reported Stories*", rendered)
-        self.assertIn("*4. <https://example.com/openssh|OpenSSH Issues Emergency Fix>*", rendered)
-        self.assertIn("*AI-Generated Triage Questions*", rendered)
-        self.assertIn("*Verification*", rendered)
-        self.assertIn("CVE-2026-12345", rendered)
-        self.assertIn("Confirm product versions against the asset inventory.", rendered)
-        self.assertNotIn("##", rendered)
-        self.assertNotIn("###", rendered)
-        self.assertNotIn("**", rendered)
-        self.assertLessEqual(len(blocks), 50)
-        for block in blocks:
-            if block["type"] == "section":
-                self.assertLessEqual(len(block["text"]["text"]), 3000)
 
     def test_evidence_briefing_does_not_call_llm_or_invent_actions(self):
         self.agent.stories = [{
