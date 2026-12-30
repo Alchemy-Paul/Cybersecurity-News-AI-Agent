@@ -27,7 +27,9 @@ DEFAULT_GROQ_MODEL = ai.DEFAULT_GROQ_MODEL
 DEFAULT_GROQ_ENDPOINT = ai.DEFAULT_GROQ_ENDPOINT
 
 
-def load_env_file(path=".env"):
+def load_env_file(path=None):
+    if path is None:
+        path = Path(__file__).resolve().parent / ".env"
     env_path = Path(path)
     if not env_path.exists():
         return
@@ -66,6 +68,7 @@ def build_config():
     return settings.to_dict()
 
 
+load_env_file()
 CONFIG = build_config()
 
 
