@@ -8,15 +8,15 @@ import smtplib
 import time
 from pathlib import Path
 
-import ai
 import cli
-from app import CONFIG, CybersecNewsAgent, DEFAULT_OUTPUT_DIR, load_env_file
-
-
-DEFAULT_GROQ_MODEL = ai.DEFAULT_GROQ_MODEL
-DEFAULT_GROQ_ENDPOINT = ai.DEFAULT_GROQ_ENDPOINT
-FEED_RETRY_ATTEMPTS = 3
-FEED_RETRY_BACKOFF = 1
+from app import (
+    CONFIG,
+    CybersecNewsAgent,
+    DEFAULT_GROQ_MODEL,
+    DEFAULT_GROQ_ENDPOINT,
+    DEFAULT_OUTPUT_DIR,
+    load_env_file,
+)
 
 
 load_env_file()

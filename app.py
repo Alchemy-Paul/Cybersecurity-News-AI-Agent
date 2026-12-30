@@ -23,6 +23,8 @@ from watchlist import load_watchlist
 logger = logging.getLogger(__name__)
 
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+DEFAULT_GROQ_MODEL = ai.DEFAULT_GROQ_MODEL
+DEFAULT_GROQ_ENDPOINT = ai.DEFAULT_GROQ_ENDPOINT
 
 
 def load_env_file(path=".env"):
