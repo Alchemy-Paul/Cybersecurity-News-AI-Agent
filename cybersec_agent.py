@@ -5,7 +5,6 @@ Fetches and summarizes the latest cybersecurity news, vulnerabilities, and threa
 Perfect for busy SOC analysts
 """
 
-import argparse
 import html
 import logging
 import os
@@ -20,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import delivery
+import cli
 import processing
 import reporting
 import evidence
@@ -628,47 +628,11 @@ class CybersecNewsAgent:
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Fetch and summarize cybersecurity news")
-    parser.add_argument("--output-dir", default=os.getenv("OUTPUT_DIR", str(DEFAULT_OUTPUT_DIR)), help="Directory for generated briefings and IOC watchlists")
-    parser.add_argument("--no-slack", action="store_true", help="Skip sending the briefing to Slack")
-    parser.add_argument("--no-save", action="store_true", help="Skip saving the briefing and IOC report to disk")
-    parser.add_argument("--max-stories", type=int, default=int(os.getenv("MAX_STORY_COUNT", "12")), help="Maximum number of stories to include in the briefing")
-    parser.add_argument("--no-enrich", action="store_true", help="Skip KEV / EPSS / NVD lookups (CVE severity will be unknown)")
-    parser.add_argument("--watchlist", default=None, help="Path to a watchlist file of vendors/products you run (default: watchlist.txt or WATCHLIST_FILE)")
-    parser.add_argument("--print-only", action="store_true", help="Display the briefing without saving or sending it")
-    return parser.parse_args()
+    return cli.parse_args(DEFAULT_OUTPUT_DIR)
 
 
 def build_scheduler_files(output_dir):
-    """Create sample systemd and cron files for scheduled runs."""
-    output_dir = Path(output_dir).resolve()
-    service_dir = output_dir / "systemd"
-    service_dir.mkdir(parents=True, exist_ok=True)
-
-    systemd_unit = f"""[Unit]
-Description=Cybersecurity Daily Briefing Agent
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=oneshot
-WorkingDirectory={output_dir}
-ExecStart={Path(sys.executable).resolve()} {output_dir / 'cybersec_agent.py'} --output-dir {output_dir} --no-slack
-User={os.getenv('USER', 'root')}
-Environment=PYTHONPATH={output_dir}
-
-[Install]
-WantedBy=multi-user.target
-"""
-
-    cron_entry = f"""{os.getenv('CRON_SCHEDULE', '0 8 * * *')} {os.getenv('USER', 'root')} {Path(sys.executable).resolve()} {output_dir / 'cybersec_agent.py'} --output-dir {output_dir} --no-slack > {output_dir / 'cron.log'} 2>&1
-"""
-
-    (service_dir / "cybersec-agent.service").write_text(systemd_unit, encoding="utf-8")
-    (output_dir / "cybersec-agent.cron").write_text(cron_entry, encoding="utf-8")
-
-    logger.info("Scheduler files written to %s and %s", service_dir, output_dir)
-    return service_dir / "cybersec-agent.service", output_dir / "cybersec-agent.cron"
+    return cli.build_scheduler_files(output_dir)
 
 
 def main():
