@@ -33,6 +33,7 @@ py-modules = [
     "evidence",
     "processing",
     "reporting",
+    "settings",
     "sources",
     "watchlist",
     "cybersec_agent",

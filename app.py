@@ -16,7 +16,8 @@ import evidence
 import processing
 import reporting
 import sources
-from enrichment import KEV_URL, VulnEnricher
+from enrichment import VulnEnricher
+from settings import DEFAULT_KEYWORDS, DEFAULT_NEWS_SOURCES, Settings
 from watchlist import load_watchlist
 
 logger = logging.getLogger(__name__)
@@ -43,37 +44,26 @@ def load_env_file(path=".env"):
 
 
 def build_config():
-    return {
-        "news_sources": [
-            {"name": "CISA Known Exploited Vulnerabilities", "url": KEV_URL, "type": "kev"},
-            {"name": "Microsoft Security Response Center", "url": "https://api.msrc.microsoft.com/update-guide/rss", "type": "rss"},
-            {"name": "Cisco Security Advisories", "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", "type": "rss"},
-            {"name": "Fortinet PSIRT Advisories", "url": "https://www.fortiguard.com/rss/ir.xml", "type": "rss"},
-            {"name": "Hacker News - Security (community discussion)", "url": "https://hn.algolia.com/api/v1/search?tags=story&query=cybersecurity,security,vulnerability,breach,exploit", "type": "hn"},
-            {"name": "Cybersecurity News", "url": "https://cybersecuritynews.com/feed/", "type": "rss"},
-            {"name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "type": "rss"},
-            {"name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "type": "rss"},
-            {"name": "Securelist", "url": "https://securelist.com/feed/", "type": "rss"},
-        ],
-        "keywords_priority": [
-            "zero-day", "CVE", "ransomware", "APT", "threat actor",
-            "vulnerability", "exploit", "breach", "malware", "phishing",
-            "SIEM", "SOC", "incident response", "threat intelligence",
-        ],
-        "output_dir": Path(os.getenv("OUTPUT_DIR", str(DEFAULT_OUTPUT_DIR))),
-        "slack_webhook_url": os.getenv("SLACK_WEBHOOK_URL", ""),
-        "smtp_host": os.getenv("SMTP_HOST", ""),
-        "smtp_port": int(os.getenv("SMTP_PORT", "587")),
-        "smtp_user": os.getenv("SMTP_USER", ""),
-        "smtp_password": os.getenv("SMTP_PASSWORD", ""),
-        "smtp_from": os.getenv("SMTP_FROM", ""),
-        "smtp_to": os.getenv("SMTP_TO", ""),
-        "discord_webhook_url": os.getenv("DISCORD_WEBHOOK_URL", ""),
-        "nvd_api_key": os.getenv("NVD_API_KEY", ""),
-        "watchlist_file": os.getenv(
+    settings = Settings(
+        news_sources=DEFAULT_NEWS_SOURCES,
+        keywords_priority=DEFAULT_KEYWORDS,
+        output_dir=Path(os.getenv("OUTPUT_DIR", str(DEFAULT_OUTPUT_DIR))),
+        slack_webhook_url=os.getenv("SLACK_WEBHOOK_URL", ""),
+        smtp_host=os.getenv("SMTP_HOST", ""),
+        smtp_port=int(os.getenv("SMTP_PORT", "587")),
+        smtp_user=os.getenv("SMTP_USER", ""),
+        smtp_password=os.getenv("SMTP_PASSWORD", ""),
+        smtp_from=os.getenv("SMTP_FROM", ""),
+        smtp_to=os.getenv("SMTP_TO", ""),
+        discord_webhook_url=os.getenv("DISCORD_WEBHOOK_URL", ""),
+        nvd_api_key=os.getenv("NVD_API_KEY", ""),
+        watchlist_file=os.getenv(
             "WATCHLIST_FILE", str(Path(__file__).resolve().parent / "watchlist.txt")
         ),
-    }
+        max_story_count=int(os.getenv("MAX_STORY_COUNT", "12")),
+        send_to_slack=bool(os.getenv("SLACK_WEBHOOK_URL", "")),
+    )
+    return settings.to_dict()
 
 
 load_env_file()
